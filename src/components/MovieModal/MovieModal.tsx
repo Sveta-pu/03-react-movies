@@ -1,62 +1,73 @@
+//* 🔹 Imports
+import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import css from './MovieModal.module.css';
 import type { Movie } from '../../types/movie';
-import styles from './MovieModal.module.css';
+//! --------------------------------------
 
+//! 🔹 Interface
 interface MovieModalProps {
-  movie: Movie | null;
   onClose: () => void;
+  movie: Movie;
 }
 
-const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w780';
+//! 🔹 MovieModal
+export default function MovieModal({ movie, onClose }: MovieModalProps) {
+  //! 🔹 Background closing
+  const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (event.target === event.currentTarget) {
+      onClose();
+    }
+  };
 
-function MovieModal({ movie, onClose }: MovieModalProps) {
-  if (!movie) {
-    return null;
-  }
+  //! 🔹 Escape closing
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [onClose]);
 
-  const backdrop = movie.backdrop_path
-    ? `${IMAGE_BASE_URL}${movie.backdrop_path}`
-    : null;
-  const releaseYear = movie.release_date
-    ? new Date(movie.release_date).getFullYear()
-    : 'Unknown year';
-  const rating =
-    typeof movie.vote_average === 'number'
-      ? movie.vote_average.toFixed(1)
-      : 'N/A';
-
-  return (
-    <div className={styles.overlay} role="dialog" aria-modal="true">
-      <div className={styles.sheet} onClick={(event) => event.stopPropagation()}>
-        <button type="button" className={styles.close} onClick={onClose} aria-label="Close dialog">
-          ×
+  //! 🔹 Render
+  return createPortal(
+    <div
+      className={css.backdrop}
+      role="dialog"
+      aria-modal="true"
+      onClick={handleBackdropClick}
+    >
+      <div className={css.modal}>
+        <button
+          className={css.closeButton}
+          aria-label="Close modal"
+          onClick={onClose}
+        >
+          &times;
         </button>
-        {backdrop ? (
-          <img className={styles.backdrop} src={backdrop} alt={`${movie.title} backdrop`} loading="lazy" />
-        ) : (
-          <div className={styles.backdropPlaceholder}>No backdrop</div>
-        )}
-        <div className={styles.content}>
-          <header className={styles.header}>
-            <div>
-              <p className={styles.kicker}>{releaseYear}</p>
-              <h2 className={styles.title}>{movie.title}</h2>
-            </div>
-            <div className={styles.rating}>
-              <span className={styles.ratingLabel}>Score</span>
-              <span className={styles.ratingValue}>{rating}</span>
-            </div>
-          </header>
-          <p className={styles.overview}>{movie.overview || 'No synopsis available.'}</p>
-          <div className={styles.actions}>
-            <button type="button" className={styles.primary} onClick={onClose}>
-              Close
-            </button>
-          </div>
+        <img
+          src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
+          alt={movie.title}
+          className={css.image}
+        />
+        <div className={css.content}>
+          <h2>{movie.title}</h2>
+          <p>{movie.overview}</p>
+          <p>
+            <strong>Release Date:</strong> {movie.release_date}
+          </p>
+          <p>
+            <strong>Rating:</strong> {`${movie.vote_average}/10`}
+          </p>
         </div>
       </div>
-      <div className={styles.backdropBlur} onClick={onClose} />
-    </div>
+    </div>,
+    document.body
   );
 }
-
-export default MovieModal;

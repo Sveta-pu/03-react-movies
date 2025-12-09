@@ -1,38 +1,52 @@
-import { FormEvent } from 'react';
+//* 🔹 Imports
 import styles from './SearchBar.module.css';
+import toast from 'react-hot-toast';
 
-interface SearchBarProps {
-  value: string;
-  onChange: (value: string) => void;
-  onSubmit: () => void;
+//! 🔹 Interface
+interface OrderFormProps {
+  onSubmit: (value: string) => void;
 }
 
-function SearchBar({ value, onChange, onSubmit }: SearchBarProps) {
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    onSubmit();
+//! 🔹 SearchBar
+export default function SearchBar({ onSubmit }: OrderFormProps) {
+  const handleSubmit = (formData: FormData) => {
+    const query = formData.get('query') as string;
+
+    if (query === '') {
+      toast('Please enter your search query.');
+      return;
+    }
+    onSubmit(query);
   };
 
+  //! 🔹 Render
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      <label className={styles.label} htmlFor="movie-search">
-        Movie title
-      </label>
-      <div className={styles.controls}>
-        <input
-          id="movie-search"
-          type="text"
-          placeholder="Search for a movie..."
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className={styles.input}
-        />
-        <button type="submit" className={styles.button}>
-          Search
-        </button>
+    <header className={styles.header}>
+      <div className={styles.container}>
+        <a
+          className={styles.link}
+          href="https://www.themoviedb.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Powered by TMDB
+        </a>
+
+        <form className={styles.form} action={handleSubmit}>
+          <input
+            className={styles.input}
+            type="text"
+            name="query"
+            autoComplete="off"
+            placeholder="Search movies..."
+            autoFocus
+          />
+
+          <button className={styles.button} type="submit">
+            Search
+          </button>
+        </form>
       </div>
-    </form>
+    </header>
   );
 }
-
-export default SearchBar;

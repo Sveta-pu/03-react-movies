@@ -6,56 +6,25 @@ interface MovieGridProps {
   onSelect: (movie: Movie) => void;
 }
 
-const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500';
-
-function MovieGrid({ movies, onSelect }: MovieGridProps) {
-  if (!movies.length) {
-    return null;
-  }
+//! 🔹 MovieGrid
+export default function MovieGrid({ movies, onSelect }: MovieGridProps) {
+  //! 🔹 Render
 
   return (
-    <div className={styles.grid} aria-live="polite">
-      {movies.map((movie) => {
-        const poster = movie.poster_path
-          ? `${IMAGE_BASE_URL}${movie.poster_path}`
-          : null;
-        const releaseYear = movie.release_date
-          ? new Date(movie.release_date).getFullYear()
-          : 'Unknown year';
-        const rating =
-          typeof movie.vote_average === 'number'
-            ? movie.vote_average.toFixed(1)
-            : null;
-
-        return (
-          <button
-            key={movie.id}
-            type="button"
-            className={styles.card}
-            onClick={() => onSelect(movie)}
-          >
-            <div className={styles.poster}>
-              {poster ? (
-                <img src={poster} alt={`${movie.title} poster`} loading="lazy" />
-              ) : (
-                <div className={styles.placeholder}>No image</div>
-              )}
-            </div>
-            <div className={styles.meta}>
-              <div className={styles.titleRow}>
-                <h3 className={styles.title}>{movie.title}</h3>
-                {rating ? <span className={styles.badge}>{rating}</span> : null}
-              </div>
-              <p className={styles.release}>{releaseYear}</p>
-              <p className={styles.overview}>
-                {movie.overview || 'No synopsis available.'}
-              </p>
-            </div>
-          </button>
-        );
-      })}
-    </div>
+    <ul className={styles.grid}>
+      {movies.map(item => (
+        <li key={item.id} onClick={() => onSelect(item)}>
+          <div className={styles.card}>
+            <img
+              className={styles.image}
+              src={`https://image.tmdb.org/t/p/w500${item.poster_path}`}
+              alt={item.title}
+              loading="lazy"
+            />
+            <h2 className={styles.title}>{item.title}</h2>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
-
-export default MovieGrid;
