@@ -11,6 +11,9 @@ import toast, { Toaster } from 'react-hot-toast';
 //! 🔹 App
 export default function App() {
   //! 🔹 Movie List
+  const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
+  console.log(API_KEY);
+
   const [movies, setMovies] = useState<Movie[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);
